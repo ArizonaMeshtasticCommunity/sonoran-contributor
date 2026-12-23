@@ -25,7 +25,9 @@ RUN pip install --require-hashes -r /tmp/requirements.txt && rm /tmp/requirement
 
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install --no-deps . && rm -rf /app/src
+# pip is not used after this, and it carries its own old copies of urllib3,
+# msgpack and setuptools, so it goes.
+RUN pip install --no-deps . && rm -rf /app/src && pip uninstall -y pip
 
 # Its records, in SQLite. Mount a volume here.
 RUN useradd --system --no-create-home --uid 10001 rf-registrar \
